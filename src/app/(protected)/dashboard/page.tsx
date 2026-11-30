@@ -26,12 +26,12 @@ const DashboardPage = async () => {
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-1">
       <h1>Dashboard Page</h1>
       <h2>{session?.user?.name}</h2>
       <h2>{session?.user?.email}</h2>
       <SignOutButton />
-    </>
+    </div>
   );
 };
 
