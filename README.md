@@ -17,6 +17,7 @@
 
 - [x] Sidebar e Route Groups
 - [x] Página de médicos
+- [x] Proteger página de médicos
 - [x] Criação de médicos & NextSafeAction
 - [x] Listagem de médicos
 - [x] Atualização de médicos
