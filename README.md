@@ -15,9 +15,9 @@
 
 ## Roteiro Aula 03: Gerenciamento de Profissionais e Disponibilidade
 
-- [] Sidebar e Route Groups
-- [] Página de médicos
-- [] Criação de médicos & NextSafeAction
-- [] Listagem de médicos
-- [] Atualização de médicos
-- [] Deleção de médicos
+- [x] Sidebar e Route Groups
+- [x] Página de médicos
+- [x] Criação de médicos & NextSafeAction
+- [x] Listagem de médicos
+- [x] Atualização de médicos
+- [x] Deleção de médicos
