@@ -6,13 +6,13 @@ import { AppSidebar } from "./components/app-sidebar";
 
 const ProtectedLayout = ({ children }: { children: ReactNode }) => {
   return (
-    <>
-      <SidebarProvider>
-        <AppSidebar />
+    <SidebarProvider>
+      <AppSidebar />
+      <main className="w-full">
         <SidebarTrigger />
         {children}
-      </SidebarProvider>
-    </>
+      </main>
+    </SidebarProvider>
   );
 };
 
