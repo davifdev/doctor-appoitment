@@ -19,6 +19,7 @@ export const upsertDoctor = actionClient
   .action(async ({ parsedInput: data }) => {
     const availableFromTime = data.availableFromTime;
     const availableToTime = data.availableToTime;
+
     const availableFromTimeUTC = dayjs()
       .set("hour", parseInt(availableFromTime.split(":")[0]))
       .set("minute", parseInt(availableFromTime.split(":")[1]))
@@ -29,6 +30,7 @@ export const upsertDoctor = actionClient
       .set("minute", parseInt(availableToTime.split(":")[1]))
       .set("second", parseInt(availableToTime.split(":")[2]))
       .utc();
+
     const session = await auth.api.getSession({
       headers: await headers(),
     });
@@ -41,11 +43,12 @@ export const upsertDoctor = actionClient
       throw new Error("Clinic not found");
     }
 
+    console.log(data);
     await db
       .insert(doctorsTable)
       .values({
-        id: data.id,
         ...data,
+        id: data.id,
         clinicId: session?.user?.clinic?.id,
         availableFromTime: availableFromTimeUTC.format("HH:mm:ss"),
         availableToTime: availableToTimeUTC.format("HH:mm:ss"),

@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarIcon, ClockIcon } from "lucide-react";
+import { useState } from "react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,7 @@ interface DoctorCardProps {
 }
 
 const DoctorCard = ({ doctor }: DoctorCardProps) => {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const doctorInitials = doctor.name
     .split(" ")
     .map((n) => n[0])
@@ -60,11 +62,18 @@ const DoctorCard = ({ doctor }: DoctorCardProps) => {
       </CardContent>
 
       <CardFooter>
-        <Dialog>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger
             render={<Button className="w-full">Ver detalhes</Button>}
           />
-          <UpsertDoctorForm />
+          <UpsertDoctorForm
+            doctor={{
+              ...doctor,
+              availableFromTime: availability.from.format("HH:mm:ss"),
+              availableToTime: availability.to.format("HH:mm:ss"),
+            }}
+            onSuccess={() => setIsDialogOpen(false)}
+          />
         </Dialog>
       </CardFooter>
     </Card>

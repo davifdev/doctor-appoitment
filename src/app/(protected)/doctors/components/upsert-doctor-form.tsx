@@ -33,6 +33,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { doctorsTable } from "@/db/schema";
 
 import { medicalSpecialties } from "../constants";
 
@@ -66,31 +67,48 @@ const formSchema = z
 
 type FormSchema = z.infer<typeof formSchema>;
 interface UpsertDoctorFormProps {
+  doctor?: typeof doctorsTable.$inferSelect;
   onSuccess?: () => void;
 }
 
-const UpsertDoctorForm = ({ onSuccess }: UpsertDoctorFormProps) => {
+const UpsertDoctorForm = ({ onSuccess, doctor }: UpsertDoctorFormProps) => {
+  console.log(doctor);
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     shouldUnregister: true,
     defaultValues: {
-      name: "",
-      specialty: "",
-      appointmentPrice: 0,
-      availableFromWeekDay: "1",
-      availableToWeekDay: "5",
-      availableFromTime: "08:00",
-      availableToTime: "17:00",
+      name: doctor?.name ?? "",
+      specialty: doctor?.specialty ?? "",
+      appointmentPrice: doctor?.appointmentPriceInCents
+        ? doctor.appointmentPriceInCents / 100
+        : 0,
+      availableFromWeekDay: doctor?.availableFromWeekDay?.toString() ?? "1",
+      availableToWeekDay: doctor?.availableToWeekDay?.toString() ?? "5",
+      availableFromTime: doctor?.availableFromTime ?? "",
+      availableToTime: doctor?.availableToTime ?? "",
     },
   });
 
   const upsertDoctorAction = useAction(upsertDoctor, {
     onSuccess: () => {
+      if (doctor) {
+        console.log("O médico existe");
+        toast.success("Médico atualizado com sucesso");
+        onSuccess?.();
+        form.reset();
+        return;
+      }
+
       toast.success("Médico adicionado com sucesso");
       onSuccess?.();
       form.reset();
     },
     onError: () => {
+      if (doctor) {
+        toast.error("Erro ao atualizar médico");
+        return;
+      }
+
       toast.error("Erro ao adicionar médico");
     },
   });
@@ -98,8 +116,9 @@ const UpsertDoctorForm = ({ onSuccess }: UpsertDoctorFormProps) => {
   const onSubmit = (data: FormSchema) => {
     upsertDoctorAction.execute({
       ...data,
-      availableFromWeekDay: parseInt(data.availableFromWeekDay, 10),
-      availableToWeekDay: parseInt(data.availableToWeekDay, 10),
+      id: doctor?.id,
+      availableFromWeekDay: Number(data.availableFromWeekDay),
+      availableToWeekDay: Number(data.availableToWeekDay),
       appointmentPriceInCents: data.appointmentPrice * 100,
     });
   };
@@ -107,9 +126,11 @@ const UpsertDoctorForm = ({ onSuccess }: UpsertDoctorFormProps) => {
   return (
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>Adicionar médico</DialogTitle>
+        <DialogTitle>{doctor ? doctor.name : "Adicionar médico"}</DialogTitle>
         <DialogDescription>
-          Adicione um novo médico ao sistema
+          {doctor
+            ? "Edite as informações desse médico"
+            : "Adicione um novo médico ao sistema"}
         </DialogDescription>
       </DialogHeader>
       <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -203,8 +224,8 @@ const UpsertDoctorForm = ({ onSuccess }: UpsertDoctorFormProps) => {
                 </FieldLabel>
                 <Select
                   {...field}
-                  defaultValue={field.value}
                   onValueChange={field.onChange}
+                  defaultValue={field.value}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione uma dia" />
@@ -238,8 +259,8 @@ const UpsertDoctorForm = ({ onSuccess }: UpsertDoctorFormProps) => {
                 </FieldLabel>
                 <Select
                   {...field}
-                  defaultValue={field.value}
                   onValueChange={field.onChange}
+                  defaultValue={field.value}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione uma dia" />
@@ -273,8 +294,8 @@ const UpsertDoctorForm = ({ onSuccess }: UpsertDoctorFormProps) => {
                 </FieldLabel>
                 <Select
                   {...field}
-                  defaultValue={field.value}
                   onValueChange={field.onChange}
+                  defaultValue={field.value}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione um horário" />
@@ -345,8 +366,8 @@ const UpsertDoctorForm = ({ onSuccess }: UpsertDoctorFormProps) => {
                 </FieldLabel>
                 <Select
                   {...field}
-                  defaultValue={field.value}
                   onValueChange={field.onChange}
+                  defaultValue={field.value}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione um horário" />
@@ -410,7 +431,12 @@ const UpsertDoctorForm = ({ onSuccess }: UpsertDoctorFormProps) => {
 
           <DialogFooter>
             <Button type="submit" disabled={upsertDoctorAction.isPending}>
-              {upsertDoctorAction.isPending ? "Adicionando..." : "Adicionar"}
+              {upsertDoctorAction.isPending
+                ? "Salvando..."
+                : doctor
+                  ? "Salvar"
+                  : "Adicionar"}
+
               {upsertDoctorAction.isPending && (
                 <Loader2Icon className="ml-2 h-4 w-4 animate-spin" />
               )}

@@ -8,8 +8,8 @@ export const upsertDoctorSchema = z
     appointmentPriceInCents: z
       .number()
       .min(1, "O preço da consulta deve ser maior ou igual a zero"),
-    availableFromWeekDay: z.number().min(0).max(6),
-    availableToWeekDay: z.number().min(0).max(6),
+    availableFromWeekDay: z.number("deve ser número").min(0).max(6),
+    availableToWeekDay: z.number("deve ser número").min(0).max(6),
     availableFromTime: z
       .string()
       .trim()
