@@ -1,22 +1,11 @@
 "use client";
 
 import { createColumnHelper } from "@tanstack/react-table";
-import { MoreVerticalIcon, TrashIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { DataTableFeatures } from "@/components/ui/data-table-features";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { patientsTable } from "@/db/schema";
 
-import EditPatientButton from "./edit-patient-button";
+import PatientTableActions from "./table-actions";
 
 type Patient = typeof patientsTable.$inferSelect;
 
@@ -51,30 +40,7 @@ export const patientTableColumns = columnHelper.columns([
   columnHelper.accessor((row) => row.id, {
     header: "Ações",
     cell: ({ row }) => {
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button variant="ghost" size="icon">
-                <MoreVerticalIcon />
-              </Button>
-            }
-          />
-          <DropdownMenuContent>
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>{row.original.name}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-
-              <EditPatientButton />
-
-              <DropdownMenuItem>
-                <TrashIcon />
-                Excluir
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      );
+      return <PatientTableActions patient={row.original} />;
     },
   }),
 ]);
