@@ -1,17 +1,21 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { DataTable } from "@/components/ui/data-table";
 import {
   PageActions,
   PageContainer,
+  PageContent,
   PageDescription,
   PageHeader,
   PageHeaderContent,
   PageTitle,
 } from "@/components/ui/page-container";
+import { db } from "@/db";
 import { auth } from "@/lib/auth";
 
 import AddPatientButton from "./components/add-patient-button";
+import { patientTableColumns } from "./components/table-columns";
 
 const PatientsPage = async () => {
   const session = await auth.api.getSession({
@@ -26,6 +30,8 @@ const PatientsPage = async () => {
     redirect("/clinic-form");
   }
 
+  const patients = await db.query.patientsTable.findMany();
+
   return (
     <PageContainer>
       <PageHeader>
@@ -39,6 +45,9 @@ const PatientsPage = async () => {
           <AddPatientButton />
         </PageActions>
       </PageHeader>
+      <PageContent>
+        <DataTable columns={patientTableColumns} data={patients} />
+      </PageContent>
     </PageContainer>
   );
 };
