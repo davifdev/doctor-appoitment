@@ -8,6 +8,13 @@
       "when": 1795639725161,
       "tag": "0000_broken_shiva",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796657110387,
+      "tag": "0001_add-appointment-price",
+      "breakpoints": true
     }
   ]
 }

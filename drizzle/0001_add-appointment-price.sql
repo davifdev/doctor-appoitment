@@ -1,0 +1,1 @@
+ALTER TABLE "appointments" ADD COLUMN "appointment_price_in_cents" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
