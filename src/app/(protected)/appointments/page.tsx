@@ -2,19 +2,22 @@ import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { DataTable } from "@/components/ui/data-table";
 import {
   PageActions,
   PageContainer,
+  PageContent,
   PageDescription,
   PageHeader,
   PageHeaderContent,
   PageTitle,
 } from "@/components/ui/page-container";
 import { db } from "@/db";
-import { doctorsTable, patientsTable } from "@/db/schema";
+import { appointmentsTable, doctorsTable, patientsTable } from "@/db/schema";
 import { auth } from "@/lib/auth";
 
 import AddAppointmentButton from "./components/add-appointment-button";
+import { appointmentTableColumns } from "./components/table-columns";
 
 const AppointmentsPage = async () => {
   const session = await auth.api.getSession({
@@ -31,7 +34,7 @@ const AppointmentsPage = async () => {
     redirect("/clinic-form");
   }
 
-  const [patients, doctors] = await Promise.all([
+  const [patients, doctors, appointments] = await Promise.all([
     db
       .select({ id: patientsTable.id, name: patientsTable.name })
       .from(patientsTable)
@@ -44,6 +47,22 @@ const AppointmentsPage = async () => {
       })
       .from(doctorsTable)
       .where(eq(doctorsTable.clinicId, clinicId)),
+    db
+      .select({
+        id: appointmentsTable.id,
+        date: appointmentsTable.date,
+        appointmentPriceInCents: appointmentsTable.appointmentPriceInCents,
+        patientName: patientsTable.name,
+        doctorName: doctorsTable.name,
+        doctorSpecialty: doctorsTable.specialty,
+      })
+      .from(appointmentsTable)
+      .innerJoin(
+        patientsTable,
+        eq(appointmentsTable.patientId, patientsTable.id)
+      )
+      .innerJoin(doctorsTable, eq(appointmentsTable.doctorId, doctorsTable.id))
+      .where(eq(appointmentsTable.clinicId, clinicId)),
   ]);
 
   return (
@@ -59,6 +78,9 @@ const AppointmentsPage = async () => {
           <AddAppointmentButton patients={patients} doctors={doctors} />
         </PageActions>
       </PageHeader>
+      <PageContent>
+        <DataTable columns={appointmentTableColumns} data={appointments} />
+      </PageContent>
     </PageContainer>
   );
 };
