@@ -307,7 +307,7 @@ const CreateAppointmentForm = ({
                         value={time.value}
                         disabled={!time.available}
                       >
-                        {time.value}
+                        {time.value} {!time.available && "Indisponível"}
                       </SelectItem>
                     ))}
                   </SelectContent>
