@@ -62,6 +62,8 @@ interface CreateAppointmentFormProps {
     id: string;
     name: string;
     appointmentPriceInCents: number;
+    availableFromWeekDay: number;
+    availableToWeekDay: number;
   }>;
   onSuccess?: () => void;
 }
@@ -121,6 +123,19 @@ const CreateAppointmentForm = ({
       date: appointmentDate.toISOString(),
       appointmentPriceInCents: Math.round(data.appointmentPrice * 100),
     });
+  };
+
+  const isDateAvailable = (date: Date) => {
+    if (!selectedDoctorId) return false;
+    const selectedDoctor = doctors.find(
+      (doctor) => doctor.id === selectedDoctorId
+    );
+    if (!selectedDoctor) return false;
+    const dayOfWeek = date.getDay();
+    return (
+      dayOfWeek >= selectedDoctor?.availableFromWeekDay &&
+      dayOfWeek <= selectedDoctor?.availableToWeekDay
+    );
   };
 
   return (
@@ -271,6 +286,9 @@ const CreateAppointmentForm = ({
                         form.setValue("time", "");
                         form.clearErrors("time");
                       }}
+                      disabled={(date) =>
+                        date < new Date() || !isDateAvailable(date)
+                      }
                       locale={ptBR}
                     />
                   </PopoverContent>

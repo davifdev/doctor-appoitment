@@ -44,6 +44,8 @@ const AppointmentsPage = async () => {
         id: doctorsTable.id,
         name: doctorsTable.name,
         appointmentPriceInCents: doctorsTable.appointmentPriceInCents,
+        availableFromWeekDay: doctorsTable.availableFromWeekDay,
+        availableToWeekDay: doctorsTable.availableToWeekDay,
       })
       .from(doctorsTable)
       .where(eq(doctorsTable.clinicId, clinicId)),

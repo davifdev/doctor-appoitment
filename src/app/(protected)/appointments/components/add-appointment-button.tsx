@@ -14,6 +14,8 @@ interface AddAppointmentButtonProps {
     id: string;
     name: string;
     appointmentPriceInCents: number;
+    availableFromWeekDay: number;
+    availableToWeekDay: number;
   }>;
 }
 
