@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { format, startOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import dayjs from "dayjs";
 import { CalendarIcon, Loader2Icon } from "lucide-react";
@@ -133,6 +133,12 @@ const CreateAppointmentForm = ({
     );
     if (!selectedDoctor) return false;
     const dayOfWeek = date.getDay();
+    console.log(
+      date,
+      dayOfWeek,
+      selectedDoctor?.availableFromWeekDay,
+      selectedDoctor?.availableToWeekDay
+    );
     return (
       dayOfWeek >= selectedDoctor?.availableFromWeekDay &&
       dayOfWeek <= selectedDoctor?.availableToWeekDay
@@ -288,7 +294,7 @@ const CreateAppointmentForm = ({
                         form.clearErrors("time");
                       }}
                       disabled={(date) =>
-                        date < new Date() || !isDateAvailable(date)
+                        date < startOfDay(new Date()) || !isDateAvailable(date)
                       }
                       locale={ptBR}
                     />
