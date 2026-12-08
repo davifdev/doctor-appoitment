@@ -28,7 +28,8 @@ export const appointmentTableColumns = columnHelper.columns([
   }),
   columnHelper.accessor("date", {
     header: "Data e Hora",
-    cell: ({ getValue }) => dayjs(getValue()).format("DD/MM/YYYY HH:mm"),
+    cell: ({ getValue }) =>
+      dayjs(new Date(getValue())).format("DD/MM/YYYY HH:mm"),
   }),
   columnHelper.accessor("doctorSpecialty", {
     header: "Especialidade",
