@@ -90,12 +90,12 @@ const CreateAppointmentForm = ({
 
   const { data: availableTimes } = useQuery({
     queryKey: ["available-times", selectedDate, selectedDoctorId],
-    enabled: Boolean(selectedDate && selectedDoctorId),
     queryFn: () =>
       getAvailableTimes({
         date: dayjs(selectedDate).format("YYYY-MM-DD"),
         doctorId: selectedDoctorId,
       }),
+    enabled: Boolean(selectedDate && selectedDoctorId),
   });
 
   const createAppointmentAction = useAction(createAppointment, {
@@ -122,6 +122,7 @@ const CreateAppointmentForm = ({
       doctorId: data.doctorId,
       date: appointmentDate.toISOString(),
       appointmentPriceInCents: Math.round(data.appointmentPrice * 100),
+      time: data.time,
     });
   };
 

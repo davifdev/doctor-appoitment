@@ -1,14 +1,15 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import dayjs from "dayjs";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
 import { db } from "@/db";
-import { appointmentsTable, doctorsTable, patientsTable } from "@/db/schema";
+import { appointmentsTable } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { actionClient } from "@/lib/safe-action";
 
+import { getAvailableTimes } from "../get-available-times";
 import { createAppointmentSchema } from "./schema";
 
 export const createAppointment = actionClient
@@ -17,44 +18,34 @@ export const createAppointment = actionClient
     const session = await auth.api.getSession({
       headers: await headers(),
     });
-
     if (!session?.user) {
-      throw new Error("Usuário não autenticado");
+      throw new Error("Unauthorized");
     }
-
-    const clinicId = session.user.clinic?.id;
-
-    if (!clinicId) {
-      throw new Error("Clínica não encontrada");
+    if (!session?.user.clinic?.id) {
+      throw new Error("Clinic not found");
     }
-
-    const [patient, doctor] = await Promise.all([
-      db.query.patientsTable.findFirst({
-        where: and(
-          eq(patientsTable.id, data.patientId),
-          eq(patientsTable.clinicId, clinicId)
-        ),
-        columns: { id: true },
-      }),
-      db.query.doctorsTable.findFirst({
-        where: and(
-          eq(doctorsTable.id, data.doctorId),
-          eq(doctorsTable.clinicId, clinicId)
-        ),
-        columns: { id: true },
-      }),
-    ]);
-
-    if (!patient || !doctor) {
-      throw new Error("Paciente ou médico não encontrado nesta clínica");
+    const availableTimes = await getAvailableTimes({
+      doctorId: data.doctorId,
+      date: dayjs(data.date).format("YYYY-MM-DD"),
+    });
+    if (!availableTimes?.data) {
+      throw new Error("No available times");
     }
+    const isTimeAvailable = availableTimes.data?.some(
+      (time) => time.value === data.time && time.available
+    );
+    if (!isTimeAvailable) {
+      throw new Error("Time not available");
+    }
+    const appointmentDateTime = dayjs(data.date)
+      .set("hour", parseInt(data.time.split(":")[0]))
+      .set("minute", parseInt(data.time.split(":")[1]))
+      .toDate();
 
     await db.insert(appointmentsTable).values({
-      clinicId,
-      patientId: patient.id,
-      doctorId: doctor.id,
-      date: new Date(data.date),
-      appointmentPriceInCents: data.appointmentPriceInCents,
+      ...data,
+      clinicId: session?.user.clinic?.id,
+      date: appointmentDateTime,
     });
 
     revalidatePath("/appointments");
