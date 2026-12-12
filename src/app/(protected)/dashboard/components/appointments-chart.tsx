@@ -63,7 +63,7 @@ const AppointmentsChart = ({
   return (
     <Card>
       <CardHeader className="flex flex-row items-center gap-2">
-        <DollarSign />
+        <DollarSign className="text-primary" />
         <CardTitle>Agendamentos e Faturamento</CardTitle>
       </CardHeader>
       <CardContent>
