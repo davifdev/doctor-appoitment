@@ -1,8 +1,11 @@
 import dayjs from "dayjs";
 import { and, count, desc, eq, gte, lte, sql, sum } from "drizzle-orm";
+import { CalendarIcon } from "lucide-react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
 import {
   PageActions,
   PageContainer,
@@ -16,10 +19,12 @@ import { db } from "@/db";
 import { appointmentsTable, doctorsTable, patientsTable } from "@/db/schema";
 import { auth } from "@/lib/auth";
 
+import { appointmentTableColumns } from "../appointments/components/table-columns";
 import AppointmentsChart from "./components/appointments-chart";
 import { DatePicker } from "./components/date-picker";
 import { StatsCard } from "./components/stats-card";
 import { TopDoctorsCard } from "./components/top-doctors";
+import TopSpecialties from "./components/top-specialties";
 
 interface DashboardPageProps {
   searchParams: Promise<{
@@ -54,6 +59,8 @@ const DashboardPage = async ({ searchParams }: DashboardPageProps) => {
     [totalPatients],
     [totalDoctors],
     topDoctors,
+    topSpecialties,
+    todayAppointments,
   ] = await Promise.all([
     db
       .select({
@@ -108,6 +115,44 @@ const DashboardPage = async ({ searchParams }: DashboardPageProps) => {
       .groupBy(doctorsTable.id)
       .orderBy(desc(count(appointmentsTable.id)))
       .limit(10),
+    db
+      .select({
+        specialty: doctorsTable.specialty,
+        appointments: count(appointmentsTable.id),
+      })
+      .from(appointmentsTable)
+      .innerJoin(doctorsTable, eq(appointmentsTable.doctorId, doctorsTable.id))
+      .where(
+        and(
+          eq(appointmentsTable.clinicId, session.user.clinic.id),
+          gte(appointmentsTable.date, new Date(from)),
+          lte(appointmentsTable.date, new Date(to))
+        )
+      )
+      .groupBy(doctorsTable.specialty)
+      .orderBy(desc(count(appointmentsTable.id))),
+    db
+      .select({
+        id: appointmentsTable.id,
+        date: appointmentsTable.date,
+        appointmentPriceInCents: appointmentsTable.appointmentPriceInCents,
+        patientName: patientsTable.name,
+        doctorName: doctorsTable.name,
+        doctorSpecialty: doctorsTable.specialty,
+      })
+      .from(appointmentsTable)
+      .innerJoin(
+        patientsTable,
+        eq(appointmentsTable.patientId, patientsTable.id)
+      )
+      .innerJoin(doctorsTable, eq(appointmentsTable.doctorId, doctorsTable.id))
+      .where(
+        and(
+          eq(appointmentsTable.clinicId, session.user.clinic.id),
+          gte(appointmentsTable.date, new Date(from)),
+          lte(appointmentsTable.date, new Date(to))
+        )
+      ),
   ]);
 
   const chartStartDate = dayjs().subtract(10, "days").startOf("day").toDate();
@@ -133,7 +178,6 @@ const DashboardPage = async ({ searchParams }: DashboardPageProps) => {
     .groupBy(sql`DATE(${appointmentsTable.date})`)
     .orderBy(sql`DATE(${appointmentsTable.date})`);
 
-  console.log("My daily appointmentes data: ", dailyAppointmentsData);
   return (
     <PageContainer>
       <PageHeader>
@@ -157,6 +201,23 @@ const DashboardPage = async ({ searchParams }: DashboardPageProps) => {
         <div className="grid grid-cols-[2.25fr_1fr] gap-3">
           <AppointmentsChart dailyAppointmentsData={dailyAppointmentsData} />
           <TopDoctorsCard doctors={topDoctors} />
+        </div>
+        <div className="grid grid-cols-[2.25fr_1fr] gap-4">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <CalendarIcon />
+                <CardTitle>Agendamentos de Hoje</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <DataTable
+                columns={appointmentTableColumns}
+                data={todayAppointments}
+              />
+            </CardContent>
+          </Card>
+          <TopSpecialties topSpecialties={topSpecialties} />
         </div>
       </PageContent>
     </PageContainer>
