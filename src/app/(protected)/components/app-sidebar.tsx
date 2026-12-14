@@ -2,6 +2,7 @@
 
 import {
   CalendarDaysIcon,
+  GemIcon,
   LayoutDashboardIcon,
   LogOut,
   StethoscopeIcon,
@@ -90,6 +91,24 @@ export function AppSidebar() {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Outros</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton isActive={pathname === "/subscription"}>
+                  <Link
+                    href="/subscription"
+                    className="flex items-center gap-2"
+                  >
+                    <GemIcon />
+                    <span>Planos</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
