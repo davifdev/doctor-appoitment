@@ -30,7 +30,6 @@ interface AppointmentsChartProps {
 const AppointmentsChart = ({
   dailyAppointmentsData,
 }: AppointmentsChartProps) => {
-  console.log("My datas: ", dailyAppointmentsData);
   // Gerar 21 dias: 10 antes + hoje + 10 depois
   const chartDays = Array.from({ length: 21 }).map((_, i) =>
     dayjs()
@@ -59,7 +58,6 @@ const AppointmentsChart = ({
     },
   } satisfies ChartConfig;
 
-  console.log(chartDays);
   return (
     <Card>
       <CardHeader className="flex flex-row items-center gap-2">

@@ -43,7 +43,6 @@ export const upsertDoctor = actionClient
       throw new Error("Clinic not found");
     }
 
-    console.log(data);
     await db
       .insert(doctorsTable)
       .values({

@@ -20,7 +20,6 @@ dayjs.extend(timezone);
 export const getAvailableTimes = actionClient
   .schema(getAvailableTimeSchema)
   .action(async ({ parsedInput: data }) => {
-    console.log(data);
     const session = await auth.api.getSession({
       headers: await headers(),
     });
@@ -83,7 +82,6 @@ export const getAvailableTimes = actionClient
       );
     });
 
-    console.log(doctorsTimeSlots);
     return doctorsTimeSlots.map((time) => {
       return {
         value: time,

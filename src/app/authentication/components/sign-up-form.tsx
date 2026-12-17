@@ -59,7 +59,6 @@ const SignUpForm = () => {
           router.push("/dashboard");
         },
         onError: (ctx) => {
-          console.log(ctx.error);
           if (ctx.error.message === "User already exists") {
             toast.error("E-mail já cadastrado.");
             return;

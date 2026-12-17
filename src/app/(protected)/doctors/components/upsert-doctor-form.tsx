@@ -72,7 +72,6 @@ interface UpsertDoctorFormProps {
 }
 
 const UpsertDoctorForm = ({ onSuccess, doctor }: UpsertDoctorFormProps) => {
-  console.log(doctor);
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     shouldUnregister: true,
@@ -92,7 +91,6 @@ const UpsertDoctorForm = ({ onSuccess, doctor }: UpsertDoctorFormProps) => {
   const upsertDoctorAction = useAction(upsertDoctor, {
     onSuccess: () => {
       if (doctor) {
-        console.log("O médico existe");
         toast.success("Médico atualizado com sucesso");
         onSuccess?.();
         form.reset();

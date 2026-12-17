@@ -133,12 +133,6 @@ const CreateAppointmentForm = ({
     );
     if (!selectedDoctor) return false;
     const dayOfWeek = date.getDay();
-    console.log(
-      date,
-      dayOfWeek,
-      selectedDoctor?.availableFromWeekDay,
-      selectedDoctor?.availableToWeekDay
-    );
     return (
       dayOfWeek >= selectedDoctor?.availableFromWeekDay &&
       dayOfWeek <= selectedDoctor?.availableToWeekDay
