@@ -2,6 +2,7 @@
 
 import { loadStripe } from "@stripe/stripe-js";
 import { CircleCheck, Loader2Icon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
 
 import { createStripeCheckout } from "@/actions/create-stripe-checkout";
@@ -28,9 +29,11 @@ const benefits = [
 
 export interface PlanCardProps {
   active: boolean;
+  userEmail: string;
 }
 
-export function SubscriptionPlan({ active }: PlanCardProps) {
+export function SubscriptionPlan({ active, userEmail }: PlanCardProps) {
+  const router = useRouter();
   const createStripeCheckoutAction = useAction(createStripeCheckout, {
     onSuccess: async ({ data }) => {
       if (!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) {
@@ -56,6 +59,12 @@ export function SubscriptionPlan({ active }: PlanCardProps) {
 
   const handleSubscribeClick = () => {
     createStripeCheckoutAction.execute();
+  };
+
+  const handleManagePlanClick = () => {
+    router.push(
+      `${process.env.NEXT_PUBLIC_STRIPE_CUSTOMER_PORTAL_URL}?prefilled_email=${userEmail}`
+    );
   };
 
   return (
@@ -110,7 +119,7 @@ export function SubscriptionPlan({ active }: PlanCardProps) {
           type="button"
           variant="outline"
           className="h-10 w-full cursor-pointer rounded-lg text-base shadow-none"
-          onClick={active ? () => {} : handleSubscribeClick}
+          onClick={active ? handleManagePlanClick : handleSubscribeClick}
         >
           {createStripeCheckoutAction.isExecuting && (
             <Loader2Icon className="mr-1 h-4 w-4 animate-spin" />
