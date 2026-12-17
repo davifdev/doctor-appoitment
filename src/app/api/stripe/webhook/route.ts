@@ -44,16 +44,25 @@ export const POST = async (request: Request) => {
       }
 
       const invoice = event.data.object as any;
+      console.log(invoice);
       const { customer } = invoice;
-      const { subscription, subscription_details } = invoice.parent;
-
+      const { subscription_details } = invoice.parent;
+      const { subscription } = invoice.parent.subscription_details;
+      console.log(
+        "Subscription Details: ",
+        subscription_details,
+        "Subscription: ",
+        subscription,
+        "Customer: ",
+        customer
+      );
       const userId = subscription_details?.metadata?.userId;
       if (!userId) {
         console.error("userId não foi encontrado nos metadados");
         throw new Error("userId not found");
       }
 
-      if (subscription) {
+      if (!subscription) {
         throw new Error("Subscription not found");
       }
 
