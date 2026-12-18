@@ -34,6 +34,10 @@ const AppointmentsPage = async () => {
     redirect("/clinic-form");
   }
 
+  if (!session.user.plan) {
+    redirect("/new-subscription");
+  }
+
   const [patients, doctors, appointments] = await Promise.all([
     db
       .select({ id: patientsTable.id, name: patientsTable.name })

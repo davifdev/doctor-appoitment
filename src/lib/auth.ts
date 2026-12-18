@@ -20,6 +20,9 @@ export const auth = betterAuth({
   },
   plugins: [
     customSession(async ({ user, session }) => {
+      const userData = await db.query.usersTable.findFirst({
+        where: eq(schema.usersTable.id, user.id),
+      });
       const clinics = await db.query.usersToClinicsTable.findMany({
         where: eq(schema.usersToClinicsTable.userId, user.id),
         with: {
@@ -31,7 +34,7 @@ export const auth = betterAuth({
       return {
         user: {
           ...user,
-          plan: clinic?.user.plan,
+          plan: userData?.plan,
           clinic: clinic?.clinicId
             ? {
                 id: clinic.clinicId,

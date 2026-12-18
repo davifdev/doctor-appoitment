@@ -30,6 +30,10 @@ const PatientsPage = async () => {
     redirect("/clinic-form");
   }
 
+  if (!session.user.plan) {
+    redirect("/new-subscription");
+  }
+
   const patients = await db.query.patientsTable.findMany();
 
   return (

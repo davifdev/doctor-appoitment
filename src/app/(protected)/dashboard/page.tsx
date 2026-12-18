@@ -45,6 +45,10 @@ const DashboardPage = async ({ searchParams }: DashboardPageProps) => {
   }
   const clinicId = session.user.clinic.id;
 
+  if (!session.user.plan) {
+    redirect("/new-subscription");
+  }
+
   const { from, to } = await searchParams;
   if (!from || !to) {
     redirect(
